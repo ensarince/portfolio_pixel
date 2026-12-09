@@ -33,16 +33,24 @@ export function parseBookLine(line: string): Book | null {
   let author = parts[1] ?? ''
   let rest = parts.slice(2)
 
-  // "Title - Author, date, Genre": the author sits in the first part and a date
-  // follows straight after. Titles that merely contain " - " keep their author.
+  // "Title - Author, date, Genre" (or "Title - Author date"): the author sits in
+  // the first part. Titles that merely contain " - " keep their author.
   const dash = title.lastIndexOf(' - ')
-  if (dash > 0 && DATE.test(author)) {
+  if (dash > 0 && (parts.length === 1 || DATE.test(author))) {
     rest = parts.slice(1)
     author = title.slice(dash + 3)
     title = title.slice(0, dash)
   }
 
   let year: string | undefined
+
+  // A date stuck to the author without a comma: "Silvo Karo 12.12.2026"
+  const glued = author.match(/\s+(\d{1,2}[./]\d{1,2}[./](\d{4}))$/)
+  if (glued) {
+    year = glued[2]
+    author = author.slice(0, glued.index).trim()
+  }
+
   if (rest[0] && DATE.test(rest[0])) {
     year = rest[0].match(DATE)![1]
     rest = rest.slice(1)

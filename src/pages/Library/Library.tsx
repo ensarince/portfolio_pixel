@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SupabasePost } from '../../typings'
-import { Book, parseBooksPost } from './parseBooks'
+import { Book, bookKey, parseBooksPost } from './parseBooks'
 import covers from './covers.json'
 import styles from './Library.module.scss'
 
 // The "Books!" blog post is the list. Covers come from covers.json, filled by
-// scripts/fetch-book-covers.mjs.
+// scripts/fetch-book-covers.mjs; newer books get theirs looked up live.
 export const BOOKS_POST_ID = 'a99d58cf-bd8f-4f31-adbb-2c66d2561a14'
 
 const coverIds = covers as Record<string, number | null>
@@ -20,9 +20,54 @@ function spineColour(key: string) {
   return SPINES[h % SPINES.length]
 }
 
+const lastName = (s: string) => bookKey(s).split(' ').pop() ?? ''
+
+// Loose on spelling: Dostoyevsky/Dostoevsky, LeGuin/Le Guin
+function sameAuthor(a: string, b: string) {
+  const x = a.replace(/\s/g, '')
+  const y = b.replace(/\s/g, '')
+  return x === y || (x.length >= 4 && y.length >= 4 && x.slice(0, 4) === y.slice(0, 4))
+}
+
+// Books added to the post after covers.json was last filled: look the cover up
+// live, once per browser. Only the author-matching hit counts.
+async function lookUpCover(book: Book): Promise<number | null> {
+  const cacheKey = `cover:${book.key}`
+  try {
+    const cached = localStorage.getItem(cacheKey)
+    if (cached !== null) return cached === 'none' ? null : Number(cached)
+  } catch { /* storage blocked: just look it up */ }
+
+  let id: number | null = null
+  try {
+    const title = book.title.replace(' (series)', '')
+    const q = new URLSearchParams({ title, author: book.author, limit: '5', fields: 'cover_i,author_name' })
+    const res = await fetch(`https://openlibrary.org/search.json?${q}`)
+    const docs: { cover_i?: number; author_name?: string[] }[] = (await res.json()).docs ?? []
+    const want = lastName(book.author)
+    const hit = docs.find(
+      (d) => d.cover_i && (!want || (d.author_name ?? []).some((a) => sameAuthor(lastName(a), want)))
+    )
+    id = hit?.cover_i ?? null
+  } catch {
+    return null // offline or blocked: try again next visit
+  }
+
+  try { localStorage.setItem(cacheKey, id === null ? 'none' : String(id)) } catch { /* ignore */ }
+  return id
+}
+
 function BookCard({ book }: { book: Book }) {
-  const id = coverIds[book.key]
+  const known = book.key in coverIds
+  const [id, setId] = useState<number | null>(known ? coverIds[book.key] : null)
   const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (known) return
+    let alive = true
+    lookUpCover(book).then((found) => alive && setId(found))
+    return () => { alive = false }
+  }, [book, known])
   const showCover = id && !failed
 
   return (
