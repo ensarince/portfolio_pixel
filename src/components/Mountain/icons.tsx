@@ -65,6 +65,15 @@ export function AboutIcon({ className }: IconProps) {
   )
 }
 
+export function LibraryIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} aria-hidden="true">
+      <path d="M2.6 2.6h2.6v10.8H2.6zM6.4 2.6H9v10.8H6.4z" />
+      <path d="M10.2 3.6l2.5-.7 2.1 10-2.5.7z" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className} aria-hidden="true">
@@ -98,6 +107,7 @@ export const ICONS = {
   climbs: ClimbsIcon,
   gallery: GalleryIcon,
   about: AboutIcon,
+  library: LibraryIcon,
 }
 
 export type IconKey = keyof typeof ICONS

@@ -12,6 +12,7 @@ const PANEL_ROUTES: Record<string, string> = {
   '/skills': 'Skills',
   '/about': 'About & CV',
   '/blog': 'Blog',
+  '/library': 'Library',
   '/climbs': 'Climbs',
   '/gallery': 'Gallery',
 }

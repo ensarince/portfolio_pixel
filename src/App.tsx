@@ -10,6 +10,7 @@ import Climbs from './pages/Climbs/Climbs'
 import ClimbDetail from './pages/ClimbDetail/ClimbDetail'
 import Projects from './pages/Projects/Projects'
 import Skills from './pages/Skills/Skills'
+import Library from './pages/Library/Library'
 import GalleryPage from './pages/GalleryPage/GalleryPage'
 import Admin from './pages/Admin/Admin'
 import getBlogPosts from './services/getBlog'
@@ -25,6 +26,7 @@ const PANEL_META: Record<string, { label: string; icon: IconKey }> = {
   '/skills': { label: 'Skills', icon: 'skills' },
   '/about': { label: 'About & CV', icon: 'about' },
   '/blog': { label: 'Blog', icon: 'blog' },
+  '/library': { label: 'Library', icon: 'library' },
   '/climbs': { label: 'Climbs', icon: 'climbs' },
   '/gallery': { label: 'Gallery', icon: 'gallery' },
 }
@@ -76,6 +78,7 @@ function App() {
           <Route path="/skills" element={<Skills skills={skills} />} />
           <Route path="/about" element={<AboutContent skills={skills} />} />
           <Route path="/blog" element={<Blog posts={posts} />} />
+          <Route path="/library" element={<Library posts={posts} />} />
           <Route path="/climbs" element={<Climbs climbs={climbs} />} />
           <Route path="/gallery" element={<GalleryPage gallery={gallery} />} />
         </Route>
